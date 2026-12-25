@@ -1,40 +1,139 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="style.css">
-    <title>Document</title>
+    <title>URL Shortener</title>
 </head>
 <body>
+
     <div class="container">
+
         <h1>URL Shortener</h1>
-        <form action="" id="shorten-form">
+
+        <form id="shorten-form">
+
             <div>
                 <label for="url">Enter URL:</label>
-                <input type="url" name="url" id="url" required>
+                <input
+                    type="url"
+                    name="url"
+                    id="url"
+                    placeholder="https://example.com"
+                    required
+                >
             </div>
-            
+
             <div>
-                <label for="shortCode">Enter URL:</label>
-                <input type="text" name="shortCode" id="url" required>
+                <label for="shortCode">Custom Shortcode (Optional):</label>
+                <input
+                    type="text"
+                    name="shortCode"
+                    id="shortCode"
+                    placeholder="my-link"
+                >
             </div>
-            <button type="submit">Shorten</button>
+
+            <button type="submit">Shorten URL</button>
+
         </form>
-        <h1>Shortened URL's</h1>
-        <ul id="Shortened-urls"></ul>
-    </div>  
-    
+
+        <p id="message"></p>
+
+        <h2>Shortened URLs</h2>
+
+        <ul id="shortened-urls"></ul>
+
+    </div>
+
     <script>
-        document.getElementById('shorten-form').addEventListener('submit', (e) => {
+
+        const form = document.getElementById("shorten-form");
+        const message = document.getElementById("message");
+        const shortenedUrls = document.getElementById("shortened-urls");
+
+        // Fetch and display all links
+        const fetchLinks = async () => {
+
+            const response = await fetch("/api/links");
+            const links = await response.json();
+
+            shortenedUrls.innerHTML = "";
+
+            for (const [shortCode, originalUrl] of Object.entries(links)) {
+
+                const li = document.createElement("li");
+
+                const shortUrl = `http://localhost:8000/${shortCode}`;
+
+                const link = document.createElement("a");
+                link.href = shortUrl;
+                link.textContent = shortUrl;
+                link.target = "_blank";
+
+                const original = document.createElement("p");
+                original.textContent = originalUrl;
+
+                li.appendChild(link);
+                li.appendChild(original);
+
+                shortenedUrls.appendChild(li);
+            }
+        };
+
+        // Submit form
+        form.addEventListener("submit", async (e) => {
+
             e.preventDefault();
-            const formData = new FormData(e.target);
-            const url = formData.get('url');
-            const shortCode = formData.get('shortCode');
-            console.log(formData);
-            console.log(url, shortCode);
-        })
+
+            const formData = new FormData(form);
+
+            const url = formData.get("url");
+            const shortCode = formData.get("shortCode");
+
+            try {
+
+                const response = await fetch("/shorten", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        url,
+                        shortCode
+                    })
+                });
+
+                const result = await response.json();
+
+                if (!response.ok) {
+                    message.textContent = result.error;
+                    message.style.color = "red";
+                    return;
+                }
+
+                message.textContent = `Short URL created: ${result.shortUrl}`;
+                message.style.color = "green";
+
+                form.reset();
+
+                fetchLinks();
+
+            } catch (error) {
+
+                message.textContent = "Something went wrong!";
+                message.style.color = "red";
+
+            }
+
+        });
+
+        // Load existing links on page load
+        fetchLinks();
+
     </script>
-    
+
 </body>
 </html>

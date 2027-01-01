@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <h1>Student Report Card</h1>
+    <!-- <p><%# name %></p> this is a comment -->
+     <!-- <p><% name %></p> this is a variable, we need to define it as well -->
+     <!-- <p><%= name %></p> -->
+     
+     <!-- <p>Name: <%= student.name %></p>
+     <p>Grade: <%= student.grade %></p>
+     <p>Stream: <%= student.stream %></p> -->
+     
+     <%- include('navbar') %>
+
+     <% for (let i = 0; i < students.length; i++) { %>
+        <p>Name: <%= students[i].name %></p>
+        <p>Grade: <%= students[i].grade %></p>
+        <p>Stream: <%= students[i].stream %></p>
+        <hr>
+    <% } %>
+</body>
+</html>

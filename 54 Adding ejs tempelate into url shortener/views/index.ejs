@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/style.css">
+    <title>URL Shortener</title>
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>URL Shortener</h1>
+
+        <form action="/short" method="post">
+            <div>
+                <label for="url">Enter URL:</label>
+                <input
+                    type="url"
+                    name="url"
+                    id="url"
+                    placeholder="https://example.com"
+                    required
+                >
+            </div>
+
+            <div>
+                <label for="shortCode">Custom Shortcode (Optional):</label>
+                <input
+                    type="text"
+                    name="shortCode"
+                    id="shortCode"
+                    placeholder="my-link"
+                >
+            </div>
+
+            <button type="submit">Shorten URL</button>
+        </form>
+
+        <% if (error) { %>
+            <p id="message" style="color: red;"><%= error %></p>
+        <% } %>
+
+        <h2>Shortened URLs</h2>
+
+        <ul id="shortened-urls">
+            <% if (links && links.length > 0) { %>
+                <% links.forEach(({ url, shortCode }) => { %>
+                    <% const shortUrl = `http://${host}/${shortCode}`; %>
+                    <li>
+                        <a href="/<%= shortCode %>" target="_blank"><%= shortUrl %></a> - <%= url %>
+                        <button type="button" onclick="copyUrl('<%= shortUrl %>', this)">Copy</button>
+                    </li>
+                <% }) %>
+            <% } else { %>
+                <li>No shortened URLs yet.</li>
+            <% } %>
+        </ul>
+
+    </div>
+
+    <script>
+        function copyUrl(text, btn) {
+            navigator.clipboard.writeText(text);
+            btn.textContent = 'Copied!';
+            setTimeout(() => {
+                btn.textContent = 'Copy';
+            }, 1500);
+        }
+    </script>
+
+</body>
+</html>
